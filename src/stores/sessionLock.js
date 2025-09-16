@@ -2,23 +2,26 @@
 import { defineStore } from "pinia";
 
 /**
- * Arrancamos desbloqueado para permitir la 1ª navegación (/ -> /login).
- * Luego el router lo bloqueará tras montarse.
+ * Desbloqueado al inicio para permitir la 1ª navegación (/ -> /login).
+ * El router guard será quien bloquee rutas privadas según meta.requiresAuth.
  */
 export const useSessionLockStore = defineStore("sessionLock", {
   state: () => ({
-    locked: false, // desbloqueado al inicio
-    bypassOnce: false, // permite 1 navegación programática
+    locked: false, // bloquea rutas privadas cuando true
+    bypassOnce: false, // permite 1 navegación programática (router.push)
   }),
+
   getters: {
     canNavigate: (s) => !s.locked || s.bypassOnce,
   },
+
   actions: {
     lock() {
       this.locked = true;
     },
     unlock() {
       this.locked = false;
+      this.bypassOnce = false;
     },
     allowOnce() {
       this.bypassOnce = true;

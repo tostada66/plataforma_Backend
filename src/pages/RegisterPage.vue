@@ -288,7 +288,7 @@
             </small>
           </div>
 
-          <!-- Confirmar contraseña (ARREGLADO: wrapper + botón dentro) -->
+          <!-- Confirmar contraseña -->
           <div
             class="input-group"
             :class="{
@@ -414,9 +414,10 @@
 
         <div class="back-login no-select">
           ¿Ya tienes cuenta?
-          <router-link to="/login" class="signup-link"
-            >Inicia sesión</router-link
-          >
+          <!-- Cambiamos a un handler que levanta el lock antes de navegar -->
+          <a href="#" class="signup-link" @click.prevent="goLogin">
+            Inicia sesión
+          </a>
         </div>
       </form>
     </div>
@@ -438,7 +439,6 @@
 
         <q-card-section>
           <div class="role-grid">
-            <!-- Estudiante -->
             <div
               class="role-card"
               :class="{ selected: selectedRole === 'estudiante' }"
@@ -453,7 +453,6 @@
               </ul>
             </div>
 
-            <!-- Profesor -->
             <div
               class="role-card"
               :class="{ selected: selectedRole === 'profesor' }"
@@ -484,6 +483,7 @@
     </q-dialog>
   </div>
 </template>
+
 <script>
 import { ref, reactive, computed, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -498,7 +498,7 @@ export default {
     const router = useRouter();
     const $q = useQuasar();
     const auth = useAuthStore();
-    const lock = useSessionLockStore(); // 👈 aquí, dentro de setup
+    const lock = useSessionLockStore();
 
     const loading = ref(false);
     const showRoleDialog = ref(false);
@@ -689,6 +689,12 @@ export default {
         capsLockOn.value = ev.getModifierState("CapsLock");
     };
 
+    // 👉 Handler para el link "Inicia sesión"
+    const goLogin = () => {
+      lock.allowOnce(); // 🔓 libera el guard una vez
+      router.push({ name: "login" }); // navega por nombre
+    };
+
     // Submit
     const onSubmit = async () => {
       errors.general = "";
@@ -752,10 +758,13 @@ export default {
           } catch {}
         }
 
-        // 👇 Permite la navegación y redirige según rol elegido
+        // Redirección según rol
         lock.allowOnce();
-        if (form.tipo === "estudiante") router.push("/onboarding/experience");
-        else router.push("/DashboardPage");
+        if (form.tipo === "estudiante") {
+          router.push({ name: "onboarding-experience" });
+        } else {
+          router.push({ name: "profile-edit" }); // profesor → editar perfil
+        }
 
         $q.notify?.({ type: "positive", message: "Registro exitoso" });
       } catch (e) {
@@ -821,6 +830,7 @@ export default {
       showConfirm,
       touched,
       focused,
+      goLogin, // <- exponer handler
     };
   },
 };

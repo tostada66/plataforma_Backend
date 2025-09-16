@@ -1,6 +1,9 @@
 /* eslint-env node */
 const { configure } = require("quasar/wrappers");
-
+export default boot(() => {
+  const auth = useAuthStore();
+  auth.loadFromStorage(); // restaura token+user y pone Authorization por defecto
+});
 module.exports = configure(function () {
   return {
     // ==== Boot files ====
